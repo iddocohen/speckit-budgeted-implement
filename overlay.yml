@@ -1,0 +1,12 @@
+id: budgeted-tasks
+extends: opsmill-implement
+priority: 5
+edits:
+  - replace: chunks
+    step:
+      id: chunks
+      type: shell
+      timeout: 21600
+      env:
+        SPEC_DIR: "{{ inputs.spec_dir }}"
+      run: python3 .specify/extensions/budgeted-implement/scripts/runner.py "$SPEC_DIR" --opsmill-ledger

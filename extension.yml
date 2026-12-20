@@ -1,0 +1,15 @@
+schema_version: "1.0"
+extension:
+  id: budgeted-implement
+  name: Budgeted implementation
+  version: "0.2.0"
+  description: Bounded task attempts with independent supervision and phase checks.
+  author: iddocohen
+  license: Apache-2.0
+requires:
+  speckit_version: ">=1.5.1"
+provides:
+  commands:
+    - name: speckit.budgeted-implement.run
+      file: commands/run.md
+      description: Run supervised implementation tasks for a prepared spec.
