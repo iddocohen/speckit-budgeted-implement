@@ -167,7 +167,7 @@ async def codex(prompt, budget, directory, readonly, model=None):
                 "params": {
                     "clientInfo": {
                         "name": "speckit-budgeted-implement",
-                        "version": "0.2.0",
+                        "version": "0.2.1",
                     }
                 },
             }

@@ -2,7 +2,7 @@ schema_version: "1.0"
 extension:
   id: budgeted-implement
   name: Budgeted implementation
-  version: "0.2.0"
+  version: "0.2.1"
   description: Bounded task attempts with independent supervision and phase checks.
   author: iddocohen
   license: Apache-2.0

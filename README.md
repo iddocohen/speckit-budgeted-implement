@@ -11,7 +11,7 @@ You need Git, Python 3.11 or later on Linux, macOS or WSL, and Spec Kit 1.5.1 or
 From the root of your initialized Spec Kit project, install the tagged release.
 
 ```sh
-specify extension add budgeted-implement --from https://github.com/iddocohen/speckit-budgeted-implement/archive/refs/tags/v0.2.0.zip
+specify extension add budgeted-implement --from https://github.com/iddocohen/speckit-budgeted-implement/archive/refs/tags/v0.2.1.zip
 ```
 
 Starting a new project? Initialize it with `specify init my-project --integration claude` or `--integration codex`. Make a Git commit before running the extension so it has a base for reviewing changes. [GitHub Spec Kit](https://github.com/github/spec-kit) · [Installing extensions](https://github.com/github/spec-kit/blob/main/extensions/README.md)
