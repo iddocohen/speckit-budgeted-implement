@@ -469,8 +469,8 @@ def main():
         choices=["claude", "codex"],
         default=os.getenv("BUDGET_SUPERVISOR", config.get("supervisor", "codex")),
     )
-    parser.add_argument("--context", type=int, default=12000)
-    parser.add_argument("--tools", type=int, default=16)
+    parser.add_argument("--context", type=int, default=config.get("context", 30000))
+    parser.add_argument("--tools", type=int, default=config.get("tools", 30))
     parser.add_argument(
         "--instructions",
         type=Path,
@@ -490,6 +490,10 @@ def main():
         or not all(isinstance(s, str) and s for s in check)
     ):
         parser.error("phase_check must be a nonempty argument list")
+    if not all(
+        isinstance(n, int) and not isinstance(n, bool) for n in (args.context, args.tools)
+    ):
+        parser.error("context and tools must be whole numbers")
     if args.context < 2000 or args.tools < 1:
         parser.error("Use a budget of at least 2000 tokens and one tool")
     key = hashlib.sha256(str(args.spec.resolve()).encode()).hexdigest()[:16]

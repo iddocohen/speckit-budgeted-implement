@@ -70,6 +70,26 @@ class ExperimentTests(unittest.TestCase):
         self.assertTrue(budget.near_limit)
         self.assertEqual(budget.metrics()["mode"], "tool-limit")
 
+    def test_budget_defaults_come_from_project_config_and_flags_override(self):
+        budgets = []
+
+        async def capture(spec, directory, worker, supervisor, context, calls, *a, **k):
+            budgets.append((context, calls))
+
+        config = Path(".specify/budgeted-implement.json")
+        config.parent.mkdir()
+        with patch.object(runner, "run", capture):
+            for settings, flags in [
+                (None, []),
+                ({"context": 40000, "tools": 20}, []),
+                ({"context": 40000, "tools": 20}, ["--context", "50000"]),
+            ]:
+                if settings:
+                    config.write_text(json.dumps(settings))
+                with patch.object(sys, "argv", ["runner.py", str(self.spec), *flags]):
+                    runner.main()
+        self.assertEqual(budgets, [(30000, 30), (40000, 20), (50000, 20)])
+
     def test_retry_reopen_and_resume(self):
         self.simulate(["retry", "accept", "retry", "accept", "accept"])
         state = json.loads(Path("state/state.json").read_text())

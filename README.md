@@ -48,11 +48,11 @@ Set the two shell variables to your selected model IDs before running that examp
 }
 ```
 
-The same file accepts `worker_model`, `supervisor_model` and `instructions` (the path to a project-specific instruction file). To supply instructions for just one run, use `--instructions path/to/instructions.md`. Point `claude_mcp_config` to an MCP configuration file if the Claude worker needs project tools.
+The same file accepts `worker_model`, `supervisor_model`, `instructions` (the path to a project-specific instruction file), and `context` and `tools` (the worker budget per attempt, as whole numbers). To supply instructions for just one run, use `--instructions path/to/instructions.md`. Point `claude_mcp_config` to an MCP configuration file if the Claude worker needs project tools.
 
 ## Budgets, checks and handoffs
 
-- Short tasks start with up to 6,000 tokens of context growth. Other attempts use `--context` (default 12,000). `--tools` defaults to 16. The budget measures growth from the first observed input, including reported output. A tool result or model turn can cross the threshold. Tool-call limits still apply when a provider omits token usage.
+- Short tasks start with up to 6,000 tokens of context growth. Other attempts use `--context` (default 30,000). `--tools` defaults to 30. A worker usually reads the repository's instructions and the task's files, edits code and runs tests in one attempt, and in a mid-size Python project that took 7,000 to 18,000 tokens of growth and 7 to 17 tool calls. Set `context` and `tools` in the project defaults to change both for every run of the project. The budget measures growth from the first observed input, including reported output. A tool result or model turn can cross the threshold. Tool-call limits still apply when a provider omits token usage.
 - Workers make focused changes and run task-specific checks. At the budget threshold they receive a handoff instruction or lose further tool calls. The supervisor can accept the evidence, recommend a different approach, or request human help. It has a separate budget of 10,000 tokens of growth and 10 tool calls.
 - Set `phase_check` to an argument list for a shared local check. The runner executes it from the project root before phase review. On retry it reuses a passing result for that phase when the command and Git-visible file inputs match. Choose a deterministic check whose inputs live in the worktree. Checks depending on time, external services or ignored files need separate verification.
 - The phase supervisor looks for an interaction the individual tasks could miss, such as a late delivery or a mismatch between a screenshot and its instructions. It may reopen a task within its five-attempt limit.
