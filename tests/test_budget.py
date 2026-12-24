@@ -242,3 +242,32 @@ class ExperimentTests(unittest.TestCase):
         self.assertIn("Verify the result", runner.parse_tasks(text)[0].text)
         with self.assertRaises(ValueError):
             runner.parse_tasks(text + text)
+
+    def test_supervisor_budget_defaults_and_overrides(self):
+        with patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("BUDGET_SUPERVISOR_CONTEXT", None)
+            os.environ.pop("BUDGET_SUPERVISOR_TOOLS", None)
+            budget = runner.supervisor_budget()
+            self.assertEqual((budget.tokens, budget.tools), (20000, 20))
+        with patch.dict(
+            os.environ,
+            {"BUDGET_SUPERVISOR_CONTEXT": "12000", "BUDGET_SUPERVISOR_TOOLS": "14"},
+        ):
+            budget = runner.supervisor_budget()
+            self.assertEqual((budget.tokens, budget.tools), (12000, 14))
+
+    def test_supervise_uses_the_supervisor_budget(self):
+        seen = []
+
+        async def capture(provider, prompt, budget, directory, readonly=False, model=None):
+            seen.append((budget.tokens, budget.tools))
+            return '{"decision":"accept","reason":"ok","task_id":"T001"}'
+
+        with (
+            patch.object(runner, "ask", capture),
+            patch.dict(os.environ, {"BUDGET_SUPERVISOR_TOOLS": "25"}),
+        ):
+            asyncio.run(
+                runner.supervise("claude", "q", Path("."), ["accept"], None, [], lambda: None)
+            )
+        self.assertEqual(seen, [(int(os.getenv("BUDGET_SUPERVISOR_CONTEXT", "20000")), 25)])

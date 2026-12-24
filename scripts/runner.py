@@ -83,6 +83,14 @@ def decision(raw, allowed):
     return response
 
 
+def supervisor_budget():
+    """Budget of one supervisor review. Claude needs more tool calls than Codex to inspect a diff."""
+    return Budget(
+        int(os.getenv("BUDGET_SUPERVISOR_CONTEXT", "20000")),
+        int(os.getenv("BUDGET_SUPERVISOR_TOOLS", "20")),
+    )
+
+
 async def supervise(provider, question, directory, allowed, model, reviews, persist):
     prompt = f"""You are the independent read-only supervisor. {RULES}
 Accept a complete, verified solution even if another implementation could be shorter. Request a retry only for an unmet acceptance criterion, missing evidence needed for that criterion, or a concrete defect. Identify it and state what to keep, what to discard, and the simplest next step that can satisfy it. Treat the worker's report as evidence alongside the diff and focused checks. An optional checkpoint, stylistic preference, or a check assigned to a later task does not by itself justify a retry.
@@ -94,7 +102,7 @@ specific dependency that cannot be resolved inside the authorized scope. Do not 
 Paths in the working tree are local. Return no credentials.
 {question}"""
     for _ in range(2):
-        budget = Budget(10000, 10)
+        budget = supervisor_budget()
         start = time.monotonic()
         raw = await ask(provider, prompt, budget, directory, True, model)
         reviews.append(
@@ -457,6 +465,15 @@ def main():
         raise ValueError("Expected a JSON object in .specify/budgeted-implement.json")
     if config.get("claude_mcp_config"):
         os.environ.setdefault("BUDGET_CLAUDE_MCP_CONFIG", config["claude_mcp_config"])
+    for key, env in (
+        ("supervisor_context", "BUDGET_SUPERVISOR_CONTEXT"),
+        ("supervisor_tools", "BUDGET_SUPERVISOR_TOOLS"),
+    ):
+        if key in config:
+            value = config[key]
+            if not isinstance(value, int) or isinstance(value, bool) or value < 1:
+                raise ValueError(f"{key} must be a positive whole number")
+            os.environ.setdefault(env, str(value))
     parser = argparse.ArgumentParser()
     parser.add_argument("spec", type=Path)
     parser.add_argument(
